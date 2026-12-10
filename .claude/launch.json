@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "D:/RICERCA/hook e analisi degli interessi"],
       "port": 8765
+    },
+    {
+      "name": "sito-video",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "D:/RICERCA/video con claude"],
+      "port": 8766
     }
   ]
 }

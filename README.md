@@ -20,3 +20,7 @@ I progressi (fonti studiate, note, flashcard) sono salvati nel browser: usa **Es
 
 ## Fonti non accessibili
 Theseus (tesi finlandese), SSRN 6676438 e ResearchGate "Stopping the Scroll" bloccano l'accesso automatico. Salva i PDF in `pdf/` per integrarli.
+
+## Seconda ricerca: Video con Claude
+Nella cartella `video-con-claude/` (regia, storyboard, Remotion, Blender, FFmpeg). `APRI.html` mostra entrambe le ricerche.
+`crea-zip.ps1` rigenera `Ricerche.zip` con tutto.

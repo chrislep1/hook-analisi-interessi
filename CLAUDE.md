@@ -14,3 +14,7 @@ Sito statico in italiano per studiare le fonti di ricerca su hook, attenzione, c
 - Per aggiungere una fonte: nuovo oggetto in `SOURCES` (+ eventuali voci in `GLOSSARY`/`STATS` con l'`id`). Nessun build step.
 - Risposte all'utente brevi (vuole ridurre i token).
 - Fonti bloccate (anti-bot): theseus.fi, SSRN 6676438, ResearchGate 410605178. Lo scan di Loewenstein non ha testo: va letto come immagini (PyMuPDF installato nel Python 3.10 utente).
+
+## Seconda ricerca nello stesso repo
+- `video-con-claude/` è una COPIA della cartella `D:\RICERCA\video con claude` (sorgente principale, con il suo CLAUDE.md e i docs). Modifica là, poi ricopia qui e fai commit/push.
+- `APRI.html` = pagina iniziale con entrambe le ricerche. `crea-zip.ps1` crea `D:\RICERCA\Ricerche.zip`.

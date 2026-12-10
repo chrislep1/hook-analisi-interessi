@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video con Claude – Studio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<button class="menu-toggle btn" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+<div class="layout">
+<aside>
+  <h1>Video con Claude</h1>
+  <div class="sub">Regia · storyboard · Remotion · Blender · FFmpeg</div>
+  <nav id="nav">
+    <button data-v="home"><span class="ico">🧭</span>Panoramica</button>
+    <button data-v="fonti"><span class="ico">📚</span>Fonti</button>
+    <button data-v="inquadrature"><span class="ico">🎥</span>Simulatore inquadrature</button>
+    <button data-v="storyboard"><span class="ico">🗒️</span>Storyboard → codice</button>
+    <button data-v="comandi"><span class="ico">⌨️</span>Generatore comandi</button>
+    <button data-v="anim"><span class="ico">📈</span>interpolate & spring</button>
+    <button data-v="numeri"><span class="ico">📊</span>Valori di riferimento</button>
+    <button data-v="glossario"><span class="ico">🔤</span>Glossario</button>
+    <button data-v="docs"><span class="ico">📁</span>Docs per Claude</button>
+    <button data-v="ripasso"><span class="ico">🎴</span>Ripasso</button>
+    <button data-v="note"><span class="ico">📝</span>Le mie note</button>
+  </nav>
+  <div class="progress"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
+  <div class="tools">
+    <button id="themeBtn">🌓 Tema</button>
+    <button id="exportBtn">⬇️ Esporta progressi</button>
+    <label class="tools"><button onclick="this.nextElementSibling.click()">⬆️ Importa</button><input type="file" id="importIn" accept=".json" hidden></label>
+  </div>
+  <p style="font-size:.8rem;margin-top:14px"><a href="../index.html" id="otherSite">↔ Ricerca "Hook e interessi"</a></p>
+</aside>
+
+<main>
+<section class="view" id="v-home">
+  <h2>Produrre video con Claude</h2>
+  <p class="lead">Dalla regia allo storyboard, dal codice (Remotion, Blender/bpy) al montaggio e all'export (FFmpeg, Shotcut). Clicca una fase della pipeline per vedere le fonti collegate.</p>
+  <div class="card"><div class="pipe" id="pipe"></div><div id="pipeInfo"></div></div>
+  <h3>Le idee chiave</h3>
+  <div class="grid" id="takeaways"></div>
+  <h3>Legenda</h3>
+  <p><span class="badge b-doc">Documentazione</span><span class="badge b-corso">Corso/manuale</span><span class="badge b-peer">Scientifico</span><span class="badge b-skill">Skill/codice</span><span class="badge b-blog">Blog/forum</span>
+  &nbsp; <span class="st full">letta</span> <span class="st partial">parziale</span> <span class="st abstract">solo descrizione</span> <span class="st blocked">esclusa/non accessibile</span></p>
+</section>
+
+<section class="view" id="v-fonti">
+  <div id="fontiList">
+    <h2>Fonti</h2>
+    <div class="filters">
+      <input id="q" placeholder="Cerca in titoli, concetti, risultati…">
+      <select id="fType"><option value="">Tutti i tipi</option></select>
+      <select id="fStatus"><option value="">Qualsiasi stato</option><option value="todo">Da studiare</option><option value="done">Studiate</option></select>
+    </div>
+    <div class="filters" id="catChips"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+  <div id="fonteDetail" hidden></div>
+</section>
+
+<section class="view" id="v-inquadrature">
+  <h2>Simulatore di inquadrature</h2>
+  <p class="lead">Scegli piano, angolo e formato: vedi come cambia il quadro e cosa comunica (Utah Film Center, Pearson).</p>
+  <div class="cols">
+    <div>
+      <div class="form-grid" id="shotForm"></div>
+      <div class="thesis" id="shotTxt"></div>
+    </div>
+    <div><div class="frame" id="frame"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-storyboard">
+  <h2>Storyboard → codice</h2>
+  <p class="lead">Compila i pannelli come nel template (docs/storyboard.md). Il sito calcola i frame e genera lo scheletro Remotion e il Markdown da dare a Claude.</p>
+  <div class="card">
+    <div class="form-grid">
+      <label>FPS<input id="sbFps" type="number" value="30" min="1"></label>
+      <label>Formato<select id="sbFmt"><option value="1080x1920">9:16 · 1080×1920</option><option value="1920x1080">16:9 · 1920×1080</option><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1350">4:5 · 1080×1350</option></select></label>
+    </div>
+    <h3>Pannelli</h3>
+    <div id="panels"></div>
+    <button class="btn ghost" id="addPanel">+ Aggiungi pannello</button>
+    <button class="btn ghost" id="resetPanels">Svuota</button>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div><h3>Remotion (bozza)</h3><pre class="code" id="sbCode"></pre><button class="btn" data-copy="sbCode">Copia</button></div>
+    <div><h3>Markdown per Claude</h3><pre class="code" id="sbMd"></pre><button class="btn" data-copy="sbMd">Copia</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-comandi">
+  <h2>Generatore di comandi</h2>
+  <p class="lead">Solo opzioni presenti nelle fonti (blender_cli.md, ffmpeg_java.md). Verifica sempre sulla tua versione.</p>
+  <div class="card"><h3 style="margin-top:0">Blender headless</h3><div class="form-grid" id="blForm"></div><pre class="code" id="blOut"></pre><button class="btn" data-copy="blOut">Copia</button><p class="meta" id="blNote"></p></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">FFmpeg: frame + audio → MP4</h3><div class="form-grid" id="ffForm"></div><pre class="code" id="ffOut"></pre><button class="btn" data-copy="ffOut">Copia</button></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Java: lanciare il comando senza deadlock</h3><pre class="code" id="javaOut"></pre><button class="btn" data-copy="javaOut">Copia</button></div>
+</section>
+
+<section class="view" id="v-anim">
+  <h2>interpolate & spring</h2>
+  <p class="lead">Muovi il frame e confronta <code>interpolate</code> con e senza <code>clamp</code> e uno <code>spring</code> (fonti: skill iart-ai, pattern_remotion.md).</p>
+  <div class="card">
+    <div class="form-grid">
+      <label>Frame <input type="range" id="aF" min="0" max="90" value="20"></label>
+      <label>Input range [0, N] N=<input type="number" id="aN" value="30"></label>
+      <label>damping<input type="number" id="aD" value="12"></label>
+      <label>stiffness<input type="number" id="aS" value="100"></label>
+    </div>
+    <svg id="aSvg" viewBox="0 0 600 240" class="curve" style="height:auto;margin-top:10px"></svg>
+    <p id="aTxt"></p>
+    <div style="display:flex;gap:30px;align-items:end;height:90px">
+      <div><div id="b1" style="width:60px;height:60px;background:var(--accent);border-radius:8px"></div><small>interpolate+clamp (opacità)</small></div>
+      <div><div id="b2" style="width:60px;height:60px;background:var(--bad);border-radius:8px"></div><small>senza clamp</small></div>
+      <div><div id="b3" style="width:60px;height:60px;background:var(--ok);border-radius:8px"></div><small>spring (scala)</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-numeri"><h2>Valori di riferimento</h2><p class="lead">Numeri e impostazioni citati nelle fonti. Clicca per aprire la fonte.</p><div class="filters" id="numChips"></div><div class="grid" id="stats"></div></section>
+<section class="view" id="v-glossario"><h2>Glossario</h2><div class="filters"><input id="gq" placeholder="Cerca un termine…"></div><div class="grid" id="gloss"></div></section>
+
+<section class="view" id="v-docs">
+  <h2>Docs per Claude (regola salva-token)</h2>
+  <p class="lead">I file in <code>docs/</code> (max 200 righe) contengono solo regole, tabelle e codice. Il <code>CLAUDE.md</code> dice a Claude di leggerli solo quando servono.</p>
+  <div class="tablewrap"><table id="docsTbl"></table></div>
+</section>
+
+<section class="view" id="v-ripasso">
+  <h2>Ripasso</h2>
+  <div class="filters">
+    <button class="chip on" data-mode="flash">🎴 Flashcard</button>
+    <button class="chip" data-mode="num">🔢 Che valore è?</button>
+    <button class="chip" data-mode="who">👤 Da quale fonte?</button>
+    <select id="rCat"><option value="">Tutti i temi</option></select>
+  </div>
+  <div id="rBox"></div>
+</section>
+
+<section class="view" id="v-note"><h2>Le mie note</h2><textarea class="note" id="globalNote" style="min-height:300px"></textarea><h3>Note sulle fonti</h3><div id="noteList"></div></section>
+</main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
