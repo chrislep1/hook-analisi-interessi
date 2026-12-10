@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hook e analisi degli interessi – Studio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<button class="menu-toggle btn" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+<div class="layout">
+<aside>
+  <h1>Hook &amp; interessi</h1>
+  <div class="sub">Ricerca di studio · fonti lette a dic. 2026</div>
+  <nav id="nav">
+    <button data-v="home"><span class="ico">🧭</span>Panoramica</button>
+    <button data-v="fonti"><span class="ico">📚</span>Fonti</button>
+    <button data-v="modelli"><span class="ico">🧩</span>Modelli interattivi</button>
+    <button data-v="numeri"><span class="ico">📊</span>Numeri chiave</button>
+    <button data-v="glossario"><span class="ico">🔤</span>Glossario</button>
+    <button data-v="confronto"><span class="ico">🗂️</span>Tabella di confronto</button>
+    <button data-v="lab"><span class="ico">🧪</span>Analizza un hook</button>
+    <button data-v="ripasso"><span class="ico">🎴</span>Ripasso</button>
+    <button data-v="note"><span class="ico">📝</span>Le mie note</button>
+  </nav>
+  <div class="progress"><span id="progTxt">0 fonti studiate</span><div class="bar"><i id="progBar"></i></div></div>
+  <div class="tools">
+    <button id="themeBtn">🌓 Tema</button>
+    <button id="exportBtn">⬇️ Esporta progressi</button>
+    <label class="tools"><button onclick="this.nextElementSibling.click()">⬆️ Importa</button><input type="file" id="importIn" accept=".json" hidden></label>
+  </div>
+</aside>
+
+<main>
+<!-- PANORAMICA -->
+<section class="view" id="v-home">
+  <h2>Hook e analisi degli interessi</h2>
+  <p class="lead">Come si cattura l'attenzione nei primi secondi, perché le persone diventano curiose, cosa rende un contenuto condivisibile e come si capiscono e prevedono gli interessi del pubblico. Clicca su un nodo della mappa per vedere le fonti collegate.</p>
+  <div class="card mapwrap" id="map"></div>
+  <h3>Le 7 idee da portare a casa</h3>
+  <div class="grid" id="takeaways"></div>
+  <h3>Legenda</h3>
+  <p>
+    <span class="badge b-peer">Peer-reviewed</span><span class="badge b-tesi">Tesi</span><span class="badge b-report">Report piattaforma</span><span class="badge b-corso">Corso/dispensa</span><span class="badge b-blog">Blog/guida</span>
+    &nbsp; <span class="st full">letta</span> <span class="st partial">parziale</span> <span class="st abstract">solo abstract</span> <span class="st blocked">non accessibile</span>
+  </p>
+  <p class="meta" style="color:var(--muted);font-size:.85rem">I blog e i report delle piattaforme sono utili per la pratica ma meno affidabili come prova: i loro dati sono spesso commissionati o non verificabili.</p>
+</section>
+
+<!-- FONTI -->
+<section class="view" id="v-fonti">
+  <div id="fontiList">
+    <h2>Fonti</h2>
+    <p class="lead">Schede di studio di ogni fonte. Segna come studiata quella che hai ripassato: i progressi restano salvati nel browser.</p>
+    <div class="filters">
+      <input id="q" placeholder="Cerca in titoli, concetti, risultati…">
+      <select id="fType"><option value="">Tutti i tipi</option></select>
+      <select id="fStatus"><option value="">Qualsiasi stato</option><option value="todo">Da studiare</option><option value="done">Studiate</option></select>
+    </div>
+    <div class="filters" id="catChips"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+  <div id="fonteDetail" hidden></div>
+</section>
+
+<!-- MODELLI -->
+<section class="view" id="v-modelli">
+  <h2>Modelli interattivi</h2>
+  <p class="lead">I modelli principali delle fonti, da esplorare.</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">1 · Hook Model (Eyal)</h3>
+    <div class="hookloop" id="hookloop"></div>
+    <div class="stepinfo" id="hookinfo"></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">2 · Information gap (Loewenstein)</h3>
+    <p>Sposta il cursore: quanto sai già di un argomento? La curiosità cresce quando il pezzo mancante diventa saliente e sembra colmabile.</p>
+    <input type="range" id="gapR" min="0" max="100" value="40">
+    <div class="gap"><div class="k" id="gapK"></div><div class="u" id="gapU"></div></div>
+    <p id="gapTxt"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">3 · I primi secondi di un video breve</h3>
+    <p>Struttura hook → corpo → CTA (TikTok Creative Codes, ABCD di YouTube). Sposta il cursore per vedere cosa succede in ogni momento.</p>
+    <div class="timeline" id="tl"></div>
+    <input type="range" id="tlR" min="0" max="30" value="1">
+    <p id="tlTxt"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">4 · Emozioni e condivisione (Berger & Milkman)</h3>
+    <p>Effetto di +1 deviazione standard sulla probabilità di finire tra gli articoli più condivisi. Clicca una barra.</p>
+    <svg id="emoChart" viewBox="0 0 600 300" class="curve" style="height:auto"></svg>
+    <p id="emoTxt"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">5 · Quale contesto predice gli interessi? (White et al.)</h3>
+    <p>Scegli l'orizzonte di previsione:</p>
+    <div class="filters" id="horizon"></div>
+    <svg id="ctxChart" viewBox="0 0 600 260" class="curve" style="height:auto"></svg>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">6 · Costruttore di segmento</h3>
+    <p>Combina le dimensioni di segmentazione (Spotify, Mailchimp, Klaviyo, UOU) e ottieni una persona di partenza con l'hook suggerito.</p>
+    <div class="cols">
+      <div id="segForm"></div>
+      <div id="segOut" class="thesis"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMERI -->
+<section class="view" id="v-numeri">
+  <h2>Numeri chiave</h2>
+  <p class="lead">Dati citati nelle fonti. Clicca una scheda per aprire la fonte.</p>
+  <div class="filters" id="numChips"></div>
+  <div class="grid" id="stats"></div>
+</section>
+
+<!-- GLOSSARIO -->
+<section class="view" id="v-glossario">
+  <h2>Glossario</h2>
+  <div class="filters"><input id="gq" placeholder="Cerca un termine…"></div>
+  <div class="grid" id="gloss"></div>
+</section>
+
+<!-- CONFRONTO -->
+<section class="view" id="v-confronto">
+  <h2>Tabella di confronto</h2>
+  <p class="lead">Tutte le fonti in una tabella. Clicca le intestazioni per ordinare.</p>
+  <div class="tablewrap"><table id="tbl"></table></div>
+</section>
+
+<!-- LAB -->
+<section class="view" id="v-lab">
+  <h2>Analizza un hook</h2>
+  <p class="lead">Scrivi un titolo o la prima frase di un video. La checklist applica in modo euristico quello che dicono le fonti: è uno strumento di ripasso, non un predittore.</p>
+  <div class="cols">
+    <div>
+      <textarea class="note" id="hookIn" placeholder="Es.: Ecco cosa è successo quando ha provato questo trucco per 7 giorni"></textarea>
+      <p style="font-size:.85rem;color:var(--muted)">CTA (facoltativa, per verificare la ripetizione del messaggio):</p>
+      <input id="ctaIn" class="note" style="min-height:auto" placeholder="Es.: Scopri il trucco">
+    </div>
+    <div class="card"><ul class="checks" id="checks" style="padding:0;margin:0"></ul></div>
+  </div>
+</section>
+
+<!-- RIPASSO -->
+<section class="view" id="v-ripasso">
+  <h2>Ripasso</h2>
+  <div class="filters">
+    <button class="chip on" data-mode="flash">🎴 Flashcard</button>
+    <button class="chip" data-mode="num">🔢 Che numero è?</button>
+    <button class="chip" data-mode="who">👤 Chi l'ha detto?</button>
+    <select id="rCat"><option value="">Tutti i temi</option></select>
+  </div>
+  <div id="rBox"></div>
+</section>
+
+<!-- NOTE -->
+<section class="view" id="v-note">
+  <h2>Le mie note</h2>
+  <p class="lead">Note libere, salvate automaticamente nel browser. Usa "Esporta progressi" per conservarle o trasferirle.</p>
+  <textarea class="note" id="globalNote" style="min-height:300px"></textarea>
+  <h3>Note sulle singole fonti</h3>
+  <div id="noteList"></div>
+</section>
+</main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
